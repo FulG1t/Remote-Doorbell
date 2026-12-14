@@ -55,7 +55,7 @@ try:
             print(readSelecter())
         if(True):
             doorOpen()
-        else
+        else:
             doorClose()
         
         sleep(1)
