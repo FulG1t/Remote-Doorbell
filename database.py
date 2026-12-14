@@ -1,5 +1,5 @@
 import requests
-from secrets import API_TOKEN
+from secrets_data import API_TOKEN
 
 def write_to_database(dataToSend):
     url="https://eu-central-1-1.aws.cloud2.influxdata.com/api/v2/write?org=University%20of%20Oulu&bucket=doorbell-data&precision=s" 

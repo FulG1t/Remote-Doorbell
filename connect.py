@@ -3,7 +3,7 @@ from time import sleep
 import network
 import rp2
 import sys
-from secrets import WLAN_SSID, WLAN_PASSWORD
+from secrets_data import WLAN_SSID, WLAN_PASSWORD
 
 def connect():
     led = Pin("LED", Pin.OUT) 
