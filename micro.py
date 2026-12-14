@@ -1,10 +1,20 @@
 # importing necessary modules
-from machine import Pin
-from machine import PWM
+from machine import Pin, PWM
 from time import sleep
 
 
+def pinMode():
+    led_external = Pin(0, mode=Pin.OUT)
+    PB1 = Pin(14, Pin.IN,Pin.PULL_DOWN)
+    
+    BSel1 = Pin(2,Pin.IN,Pin.PULL_DOWN)
+    BSel2 = Pin(3,Pin.IN,Pin.PULL_DOWN)
+    BSel3 = Pin(4,Pin.IN,Pin.PULL_DOWN)
+    BSel4 = Pin(5,Pin.IN,Pin.PULL_DOWN)
 
+    LedG = Pin(21,Pin.OUT)
+    LedR = Pin(22,Pin.OUT)
+    return PB1, BSel1, BSel2,BSel3,BSel4, LedG, LedR
 
 def doorOpen():
     LedG.value(1)
@@ -22,7 +32,7 @@ def doorClose():
     LedR.value(0)   
 
 
-def readSelecter():
+def readSelecter(BSel1,BSel2,BSel3,BSel4):
     bit1 = BSel1.value()*1
     bit2 = BSel2.value()*2
     bit3 = BSel3.value()*4
@@ -31,31 +41,17 @@ def readSelecter():
     s = bit1+bit2+bit3+bit4
     return s
 
-try:
-    i = 0
-    led_external = Pin(0, mode=Pin.OUT)
-    PB1 = Pin(14, Pin.IN,Pin.PULL_DOWN)
-    
-    BSel1 = Pin(2,Pin.IN,Pin.PULL_DOWN)
-    BSel2 = Pin(3,Pin.IN,Pin.PULL_DOWN)
-    BSel3 = Pin(4,Pin.IN,Pin.PULL_DOWN)
-    BSel4 = Pin(5,Pin.IN,Pin.PULL_DOWN)
-
-    LedG = Pin(21,Pin.OUT)
-    LedR = Pin(22,Pin.OUT)    
-    while True:
-        # .toggle() reverses the state of the led object
-        test = PB1.value() 
-        print(i, " = ",test)
-        i= i+1
-        if(PB1.value()):
-            print(readSelecter())
-        if(True):
-            doorOpen()
-        else:
-            doorClose()
+#main 
+PB1, BSel1, BSel2,BSel3,BSel4, LedG, LedR = pinMode()
+while True:
+    if(PB1.value()):
+        r= readSelecter(BSel1,BSel2,BSel3,BSel4)
+        print(r)
+    if(True):
+        doorOpen()
+    else:
+        doorClose()
         
-        sleep(1)
+sleep(0.1)
 
-except KeyboardInterrupt:
-    print("Exiting")
+
