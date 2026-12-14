@@ -16,7 +16,7 @@ def pinMode():
     LedR = Pin(22,Pin.OUT)
     return PB1, BSel1, BSel2,BSel3,BSel4, LedG, LedR
 
-def doorOpen():
+def doorOpen(LedG):
     LedG.value(1)
     pwm = PWM(Pin(16), freq=500, duty_u16=32768) 
     sleep(1)
@@ -24,7 +24,7 @@ def doorOpen():
     LedG.value(0)
 
     
-def doorClose():
+def doorClose(LedR):
     LedR.value(1)
     pwm = PWM(Pin(16), freq=500, duty_u16=32768) 
     sleep(1)
@@ -40,18 +40,3 @@ def readSelecter(BSel1,BSel2,BSel3,BSel4):
     #print(bit1,bit2,bit3,bit4)
     s = bit1+bit2+bit3+bit4
     return s
-
-#main 
-PB1, BSel1, BSel2,BSel3,BSel4, LedG, LedR = pinMode()
-while True:
-    if(PB1.value()):
-        r= readSelecter(BSel1,BSel2,BSel3,BSel4)
-        print(r)
-    if(True):
-        doorOpen()
-    else:
-        doorClose()
-        
-sleep(0.1)
-
-
