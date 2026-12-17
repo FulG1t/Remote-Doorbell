@@ -17,18 +17,16 @@ def pinMode():
     return PB1, BSel1, BSel2,BSel3,BSel4, LedG, LedR
 
 def doorOpen(LedG):
+    print("open")
     LedG.value(1)
-    pwm = PWM(Pin(16), freq=500, duty_u16=32768) 
     sleep(1)
-    pwm.deinit()
     LedG.value(0)
 
     
 def doorClose(LedR):
+    print("close")
     LedR.value(1)
-    pwm = PWM(Pin(16), freq=500, duty_u16=32768) 
     sleep(1)
-    pwm.deinit()
     LedR.value(0)   
 
 
