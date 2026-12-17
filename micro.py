@@ -1,10 +1,9 @@
 # importing necessary modules
-from machine import Pin
-from machine import PWM
+from machine import Pin, PWM
 from time import sleep
 
 
-def pinModeSelect():
+def pinMode():
     led_external = Pin(0, mode=Pin.OUT)
     PB1 = Pin(14, Pin.IN,Pin.PULL_DOWN)
     
@@ -15,8 +14,9 @@ def pinModeSelect():
 
     LedG = Pin(21,Pin.OUT)
     LedR = Pin(22,Pin.OUT)
+    return PB1, BSel1, BSel2,BSel3,BSel4, LedG, LedR
 
-def doorOpen():
+def doorOpen(LedG):
     LedG.value(1)
     pwm = PWM(Pin(16), freq=500, duty_u16=32768) 
     sleep(1)
@@ -24,7 +24,7 @@ def doorOpen():
     LedG.value(0)
 
     
-def doorClose():
+def doorClose(LedR):
     LedR.value(1)
     pwm = PWM(Pin(16), freq=500, duty_u16=32768) 
     sleep(1)
@@ -32,7 +32,7 @@ def doorClose():
     LedR.value(0)   
 
 
-def readSelecter():
+def readSelecter(BSel1,BSel2,BSel3,BSel4):
     bit1 = BSel1.value()*1
     bit2 = BSel2.value()*2
     bit3 = BSel3.value()*4
@@ -40,30 +40,3 @@ def readSelecter():
     #print(bit1,bit2,bit3,bit4)
     s = bit1+bit2+bit3+bit4
     return s
-
-try:
-    i = 0
-    pinModeSelect()
-    
-    while True:
-        # .toggle() reverses the state of the led object
-        test = PB1.value() 
-        print(i, " = ",test)
-        i= i+1
-        if(PB1.value()):
-            led.value(1)
-            print(readSelecter())
-        if(True):
-            doorOpen()
-        else:
-            doorClose()
-        
-        sleep(1)
-
-except KeyboardInterrupt:
-    print("Exiting")
-
-# setting the led off in case the last toggle() leaves it on
-# if the led is left on when the program terminates, it remains on until the board is rest or loses power.
-finally:
-    led.low()
