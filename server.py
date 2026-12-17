@@ -8,6 +8,7 @@ import socket
 import network
 from time import sleep
 from machine import Pin
+import micro as mc
 
 from secrets import WLAN_SSID, WLAN_PASSWORD
 
@@ -112,19 +113,16 @@ def _result_html(title, message):
  <p>You can close this page.</p>
 </body></html>"""
 
-
 # Router
 def _handle_request(req):
     if "GET /decision/open" in req:
-        LedG.value(1)
-        LedR.value(0)
+        mc.doorOpen(LedG)
         print("[HTTP] OPEN   -> LED green ON,  LED red OFF")
         return "200 OK", "text/html", _result_html(
             "Door opened", "The green LED is on.")
 
     if "GET /decision/ignore" in req:
-        LedR.value(1)
-        LedG.value(0)
+        mc.doorClose(LedR)
         print("[HTTP] IGNORE -> LED red ON,    LED green OFF")
         return "200 OK", "text/html", _result_html(
             "Ignored", "The red LED is on.")
@@ -172,6 +170,9 @@ def start_server(doorbell_number=0, port=80, timeout=0.2,
                 cl, client_addr = s.accept()
                 req = cl.recv(1024).decode("utf-8", "ignore")
                 status, ctype, body = _handle_request(req)
+                
+                
+                
                 resp = ("HTTP/1.1 {}\r\nContent-Type: {}\r\n"
                         "Content-Length: {}\r\nConnection: close\r\n\r\n{}"
                         .format(status, ctype, len(body), body))
