@@ -34,10 +34,11 @@ def pull_data(start_time, end_time):
         f'|> filter(fn: (r) => r["_field"] == "door_bell")'
     )
     r = requests.post(url, data=query, headers=headers, timeout=15)
-    print("query status:", r.status_code)
     if r.status_code != 200:
         print(r.text)
         return ""
+    else:
+        print("Data found succesfully")
     return r.text
 
 def process(csv_text):
@@ -104,6 +105,8 @@ def create_new_excel_sheet(raw_df, summary_df, output_path="doorbell_report.xlsx
         ws_stats.add_chart(chart, "D2")
 
     wb.save(output_path)
+
+    print("Excel report created")
     return output_path
 
 
@@ -115,10 +118,5 @@ def run():
     csv_data = pull_data("-30d", "now()")
     raw_table, stats_table = process(csv_data)
     create_new_excel_sheet(raw_table, stats_table, "doorbell_report.xlsx")
-
-
-#if __name__ == "__main__":
-#    run()
-
 
 run()
