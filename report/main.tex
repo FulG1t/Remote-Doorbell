@@ -132,7 +132,85 @@ Collect numerical data of test cases:
 
 
 \section{Discussion}
-Discuss the results of the evaluation. What weaknesses does your application have? In what scenarions does it work well? Return back to the application area you described in Introduction -- put the results in context.
+
+The evaluation shows that the Remote Doorbell works well for the
+scenario it was designed for, but it also shows the limits of running
+everything on one microcontroller.
+
+\subsection{Strengths}
+The system meets the three mandatory requirements with very little
+code. The selector and the doorbell button are read directly from
+GPIOs, the apartment number is processed on the Pico W, and the
+decision drives two LEDs. Because the HTTP server runs on the device
+itself, the person inside the apartment only needs a browser on the
+same Wi-Fi network -- no mobile app or broker is required. This
+matches the application area from the Introduction: a cheap,
+self-contained doorbell for a multi-apartment building.
+
+Splitting the code into modules also helped during evaluation. We
+could change the HTTP handler without touching the pin layer, and we
+could measure the InfluxDB upload separately from the HTTP request
+path. The small-payload endpoints (the JSON status and the two
+decision URLs) were served essentially at the speed of the Wi-Fi
+link, and the control endpoints responded within the latency expected
+for a LAN-resident embedded server.
+
+\subsection{Weaknesses}
+The main weakness is that the system is sequential. MicroPython on
+the Pico W has no preemptive scheduler, and our main loop alternates
+between reading the button, serving one HTTP connection, and
+uploading to InfluxDB. This has two visible effects.
+
+First, the InfluxDB upload is a blocking HTTPS request. While it is
+running, the HTTP server cannot accept new connections, so the
+control endpoints are stalled for the duration of the upload. This is
+the largest source of latency in the system, and it grows with the
+number of pending messages.
+
+Second, \texttt{doorOpen()} and \texttt{doorClose()} block for about
+one second while the PWM buzzer is active. During that second, neither
+the button nor the socket is polled. A second visitor pressing the
+doorbell right after the first one is therefore not detected, and a
+browser request that arrives during that time is queued instead of
+answered.
+
+There are also smaller issues. The one-shot confirmation page means a
+user who navigates away cannot repeat the decision without reloading
+the base URL. The Wi-Fi credentials are stored in plain text in
+\texttt{secrets\_data.py}, and the HTTP control traffic is
+unencrypted -- only the InfluxDB upload uses HTTPS.
+
+\subsection{Scenarios in which the system works well}
+The system performs best in the scenario it was designed for: one
+visitor rings the doorbell, one decision is made, and the result is
+logged. In this case the HTTP response is effectively immediate and
+the upload to InfluxDB finishes well before the next doorbell press.
+The small-payload configuration (JSON status) is served faster than
+the HTML pages, which matters if a client polls
+\texttt{/doorbell.json} at a higher rate than a browser refreshes the
+full page.
+
+The system also handles a small number of concurrent requests -- two
+or three clients polling the status endpoint are served without
+visible delay -- but it does not scale to many simultaneous visitors.
+This is consistent with the application area: a doorbell is a
+low-throughput, event-driven device, and the design decisions
+(single-threaded loop, blocking upload, one-shot interaction) fit that
+workload rather than a general-purpose web server.
+
+\subsection{Relation to the application area}
+Returning to the Introduction, the project targets a low-cost remote
+doorbell for a multi-apartment building. The evaluation confirms that
+the chosen architecture -- GPIO sensing, on-device processing, an
+embedded HTTP server for control, and a cloud bucket for analytics --
+is enough for that use case. The weaknesses we found are not problems
+of the application area but consequences of running everything on one
+microcontroller. They would be removed by moving the HTTP server to a
+separate process, or
+by delegating the cloud upload to a gateway and by adding TLS to the. For a production deployment those would be the next
+steps; for the scope of this project, the current implementation
+demonstrates the required functionality and makes the trade-offs
+clear.
 
 
 \end{document}
