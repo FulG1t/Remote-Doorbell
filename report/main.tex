@@ -1,0 +1,138 @@
+\documentclass{article}
+\usepackage{graphicx}
+\usepackage{svg}
+\title{Big Bell is watching you - a Remote Doorbell}
+\author{Marco Ivan Diaz Fontaine, Alexis lagrue, Josu Vincente, Finn Ullrich}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+The project MUST implement the following functionality:
+
+\begin{enumerate}
+\item \textbf{Sensor Data Collection:}
+	\begin{itemize}
+	\item Collect data from sensors with the Raspberry Pi Pico W.
+	\end{itemize}
+\item \textbf{Data Processing:}
+	\begin{itemize}
+	\item Implement data processing on the Pico W.
+	\end{itemize}
+\item \textbf{Output Control:}
+	\begin{itemize}
+	\item Control output devices based on processed sensor data.
+	\item Result can be displayed with, e.g.,  LED, OLED, or Android/IOS App.
+	\end{itemize}
+\end{enumerate}
+
+\noindent
+Further, the project MUST implement AT LEAST TWO of the functionalities below:
+\begin{enumerate}
+\item \textbf{Wireless Connectivity:}
+	\begin{itemize}
+	\item Wireless communication with MQTT or HTTP should be implemented. Wi-Fi and Bluetooth can be for wireless connectivity. Pico W has onboard Wi-Fi module available. Bluetooth requires an external module.
+	\end{itemize}
+\item \textbf{Cloud integration:}
+	\begin{itemize}
+	\item Integrate with cloud platforms such as Infuxdb, Mangodb, AWS IoT or Google
+	\end{itemize}
+\item \textbf{Mobile App:}
+	\begin{itemize}
+	\item Develop Android/iOS applications for real-time data visualization and control, utilizing MQTT broker for sending and receiving data. Simple tools like MIT app inventor can be utilized for that purpose
+	\end{itemize}
+\item \textbf{Security:}
+	\begin{itemize}
+	\item Incorporate data encryption
+	\end{itemize}
+\item \textbf{Edge Machine Learning:}
+	\begin{itemize}
+	\item Implement edge-based machine learning models on the Pico W.
+	\end{itemize}
+\end{enumerate}
+
+In this section, describe your application, and which of the above functionalities it implements. Provide the overall view of the application area, zooming in the particular application you've implemented.  
+
+\section{Architecture}
+In this section we will give a detailed overview of the architecture we used, and differentiate between our sensor layer, the networking layer as well as the data management layer.
+\subsection{Sensor Layer}
+Our project runs on the microcontroller Raspberry Pi Pico WH. We are using two digital inputs with pull down resistors. The doorbell button (GP14) signals if a visitor is at the door. A four bit selector sets the apartment number, accepting the numbers zero until nine. Two LED lamps control the feedback for the doorbell, giving either an ignore or an accept.
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.7\linewidth]{images/SensorLayer.png}
+    \caption{The sensor layer of our Raspberry PI Pico WH}
+    \label{fig:placeholder}
+\end{figure}
+\subsection{Networking Layer}
+As soon as an apartment number is selected and the doorbell button is pressed, this number (equivalent to a ringing of a doorbell) is sent via HTTPS to a database. This database is then the overview of how many people tried to access each apartment.
+For that, we are making use of the integrated Wi-Fi module. 
+Furthermore the Raspberry PI is functioning as HTTP server. On this server, the rang doorbell number is shown, together with the two options "open" and "ignore". If "open" is chosen, the green LED lights up to signal an opening. If "ignore" is chosen, the red LED lights up to signal the door staying closed.
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/Network.png}
+    \caption{Caption}
+    \label{fig:placeholder}
+\end{figure}
+\subsection{Data management Layer}
+We store the data in the InfluxDB cloud, in the bucket \textit{doorbell-data}. Each entry is in the measurement \textit{doorbellsystem} - together with one integer number \textit{door\_bell} which represents the apartment number. The server automatically generates a timestamp. A separate script then is used to represent the data in the cloud in an excel document. In the document is the raw data, a bar chart and a summary. Since the free version of InfluxDB cloud only saves up 30 days, the script queries the last 30 days of doorbell rings.
+\section{Methods \& Tools}
+Our system consists of the microcontroller, the Influx DB cloud system and the HTTP server. All of the modules are written in micropython. Additionally we use a data analysis script which is written in python.(Table~\ref{tab:modules}).
+ 
+\begin{table}[ht]
+\centering
+\begin{tabular}{ll}
+\hline
+\textbf{Module} & \textbf{Responsibility} \\
+\hline
+\texttt{main.py} & Program entry point and control loop \\
+\texttt{micro.py} & Pin configuration, selector reading, LED and PWM output \\
+\texttt{connect.py} & Initial Wi-Fi connection \\
+\texttt{server.py} & HTTP server, web pages and request routing \\
+\texttt{database.py} & Input validation and upload to InfluxDB \\
+\texttt{data\_analytics.py} & Data retrieval, processing and Excel reporting \\
+\hline
+\end{tabular}
+\caption{Software modules of the system.}
+\label{tab:modules}
+\end{table}
+\subsection{System Functionality}
+A user first selects the apartment number they want to call. After he selected a number between zero and nine, he presses the button to ring the bell. Now a message on the HTTP server appears. The person inside the apartment can access the message. He either declines or accepts the call. If he accepts, the green LED lights up, signaling the door being open. If he declines, the red LED lights up. Each 30 days, a script checks which apartment number has received how many calls, and summarizes it in an excel sheet. 
+\subsection{Libraries and Tools}
+
+\begin{itemize}
+\item \textbf{MicroPython modules:} \texttt{machine} (GPIO and PWM), \texttt{network} (Wi-Fi), \texttt{socket} (HTTP server), \texttt{requests} (HTTP client), \texttt{rp2} (BOOTSEL button), \texttt{time} and \texttt{sys}.
+\item \textbf{Python standard library:} \texttt{io}, \texttt{os}, \texttt{sys} and \texttt{datetime}.
+\item \textbf{Third-party Python libraries:} \texttt{requests}, \texttt{pandas} and \texttt{openpyxl}.
+\item \textbf{Services and formats:} InfluxDB Cloud, Flux, InfluxDB line protocol, HTML and CSS.
+\end{itemize}
+
+\section{Evaluation}
+Provide here a detailed description of how you evaluated the application. Evaluate your implementation using selected criteria, for example:
+\begin{itemize}
+\item System throughput (e.g. number of messages).
+\item System latency (e.g., network and request processing latency.
+\end{itemize}
+Design two evaluation scenarios that you compare with each other, for example:
+\begin{itemize}
+\item Small number / large number of messages
+\item Small payload / big payload
+\end{itemize}
+
+
+
+\section{Results}
+
+Collect numerical data of test cases:
+\begin{itemize}
+\item Collecting logs of container operations
+\item Conduct simple analysis for documentation purposes (e.g. plots or graphs)
+\end{itemize}
+
+
+\section{Discussion}
+Discuss the results of the evaluation. What weaknesses does your application have? In what scenarions does it work well? Return back to the application area you described in Introduction -- put the results in context.
+
+
+\end{document}
