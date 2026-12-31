@@ -1,4 +1,10 @@
 secrets.py
 secrets_data.py
 *.xlsx
+main.fls
+main.log
+main.synctex.gz
+main.fdb_latexmk
+main.aux
+main.pdf
 
